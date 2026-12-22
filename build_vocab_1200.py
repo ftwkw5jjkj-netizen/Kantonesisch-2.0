@@ -64,16 +64,4 @@ CORE_SEEDS = {
         ("Voraussetzung", "前提", "cin4 tai4", "Vertrauen ist eine Voraussetzung.", "信任係一個前提。", "seon3 jam6 hai6 jat1 go3 cin4 tai4."),
         ("Auswirkung", "影響", "jing2 hoeng2", "Die Auswirkungen sind spürbar.", "影響好明顯。", "jing2 hoeng2 hou2 ming4 hin2."),
         ("Priorität", "優先次序", "jau1 sin1 ci3 zeoi6", "Wir klären die Prioritäten.", "我哋釐清優先次序。", "ngo5 dei6 lei4 cing1 jau1 sin1 ci3 zeoi6."),
-        ("Argumentation", "論證", "leon6 zing3", "Die Argumentation ist schlüssig.", "論證好嚴密。", "leon6 zing3 hou2 jim4 mat6."),
-    ],
-}
-
-CONTEXT_MODES = [
-    ("Grundform", "", "", ""),
-    ("im Gespräch", "Im Gespräch: ", "對話中：", "deoi6 waa6 zung1: "),
-    ("auf Reisen", "Auf Reisen: ", "旅行時：", "leoi5 hang4 si4: "),
-    ("im Restaurant", "Im Restaurant: ", "餐廳裏：", "caan1 teng1 leoi5: "),
-    ("im Alltag", "Im Alltag: ", "日常生活中：", "jat6 soeng4 sang1 wut6 zung1: "),
-    ("höflich gefragt", "Höflich gefragt: ", "禮貌問：", "lai5 maau6 man6: "),
-    ("verneint", "Verneint: ", "否定：", "fau2 ding6: "),
-    ("in
+        ("Argumentation", "論證", "leon6 zing
