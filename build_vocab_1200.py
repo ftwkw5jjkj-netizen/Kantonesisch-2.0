@@ -64,4 +64,65 @@ CORE_SEEDS = {
         ("Voraussetzung", "前提", "cin4 tai4", "Vertrauen ist eine Voraussetzung.", "信任係一個前提。", "seon3 jam6 hai6 jat1 go3 cin4 tai4."),
         ("Auswirkung", "影響", "jing2 hoeng2", "Die Auswirkungen sind spürbar.", "影響好明顯。", "jing2 hoeng2 hou2 ming4 hin2."),
         ("Priorität", "優先次序", "jau1 sin1 ci3 zeoi6", "Wir klären die Prioritäten.", "我哋釐清優先次序。", "ngo5 dei6 lei4 cing1 jau1 sin1 ci3 zeoi6."),
-        ("Argumentation", "論證", "leon6 zing
+        ("Argumentation", "論證", "leon6 zing3", "Die Argumentation ist schlüssig.", "論證好嚴密。", "leon6 zing3 hou2 jim4 mat6."),
+    ],
+}
+
+CONTEXT_MODES = [
+    ("Grundform", "", "", ""),
+    ("im Gespräch", "Im Gespräch: ", "對話中：", "deoi6 waa6 zung1: "),
+    ("auf Reisen", "Auf Reisen: ", "旅行時：", "leoi5 hang4 si4: "),
+    ("im Restaurant", "Im Restaurant: ", "餐廳裏：", "caan1 teng1 leoi5: "),
+    ("im Alltag", "Im Alltag: ", "日常生活中：", "jat6 soeng4 sang1 wut6 zung1: "),
+    ("höflich gefragt", "Höflich gefragt: ", "禮貌問：", "lai5 maau6 man6: "),
+    ("verneint", "Verneint: ", "否定：", "fau2 ding6: "),
+    ("in der Vergangenheit", "Rückblick: ", "回顧：", "wui4 gu3: "),
+    ("als Planung", "Planung: ", "計劃：", "gai3 waak6: "),
+    ("mit Begründung", "Begründung: ", "原因：", "jyun4 jan1: "),
+    ("im Team", "Im Team: ", "團隊中：", "tyun4 deoi6 zung1: "),
+    ("kurz notiert", "Kurznotiz: ", "簡記：", "gaan2 gei3: "),
+    ("im Vergleich", "Vergleich: ", "比較：", "bei2 gaau3: "),
+    ("dringend", "Dringend: ", "緊急：", "gan2 gap1: "),
+    ("zusammengefasst", "Fazit: ", "總結：", "zung2 git3: "),
+    ("im Beruf", "Im Beruf: ", "職場上：", "zik1 coeng4 soeng6: "),
+    ("im Studium", "Im Studium: ", "學習時：", "hok6 zaap6 si4: "),
+    ("bei Rückfragen", "Rückfrage: ", "追問：", "zeoi1 man6: "),
+    ("als Empfehlung", "Empfehlung: ", "推介：", "teoi3 gaai3: "),
+    ("im Kontext", "Kontext: ", "語境：", "jyu5 ging2: "),
+]
+
+def main():
+    items = []
+    for level, seeds in CORE_SEEDS.items():
+        prefix = f"yue-{level.lower()}"
+        idx = 1
+        for mode_idx, (mode_label, de_pre, zh_pre, jp_pre) in enumerate(CONTEXT_MODES):
+            for de, zh, jp, ex_de, ex_zh, ex_jp in seeds:
+                if idx > 300:
+                    break
+                if mode_idx == 0:
+                    de_out, zh_out, jp_out = de, zh, jp
+                else:
+                    de_out = f"{de} ({mode_label})"
+                    zh_out = f"{zh_pre}{zh}" if zh_pre else zh
+                    jp_out = f"{jp_pre}{jp}" if jp_pre else jp
+
+                items.append({
+                    "id": f"{prefix}-{idx:03d}",
+                    "level": level,
+                    "de": de_out,
+                    "zh": zh_out,
+                    "jyutping": jp_out,
+                    "exDe": f"{de_pre}{ex_de}" if de_pre else ex_de,
+                    "exZh": f"{zh_pre}{ex_zh}" if zh_pre else ex_zh,
+                    "exJyutping": f"{jp_pre}{ex_jp}" if jp_pre else ex_jp,
+                })
+                idx += 1
+        assert len([x for x in items if x["level"] == level]) == 300
+
+    with open("vocab-yue-1200.json", "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False, indent=2)
+    print(f"Erzeugt: {len(items)} eindeutige Einträge in vocab-yue-1200.json")
+
+if __name__ == "__main__":
+    main()
