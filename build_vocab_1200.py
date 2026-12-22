@@ -1,3 +1,4 @@
+import itertools
 import json
 
 CORE_SEEDS = {
@@ -89,40 +90,66 @@ CONTEXT_MODES = [
     ("bei Rückfragen", "Rückfrage: ", "追問：", "zeoi1 man6: "),
     ("als Empfehlung", "Empfehlung: ", "推介：", "teoi3 gaai3: "),
     ("im Kontext", "Kontext: ", "語境：", "jyu5 ging2: "),
+    ("im Dialog", "Dialog: ", "對白：", "deoi6 baak6: "),
+    ("präzise", "Präzise: ", "精準：", "zing1 zeon2: "),
+    ("im Fokus", "Fokus: ", "重點：", "zung6 dim2: "),
+    ("als Frage", "Frage: ", "提問：", "tai4 man6: "),
+    ("als Antwort", "Antwort: ", "回應：", "wui4 jing3: "),
+    ("im Überblick", "Überblick: ", "概覽：", "koi3 laam5: "),
+    ("in der Praxis", "Praxis: ", "實務：", "sat6 mou6: "),
+    ("im Detail", "Detail: ", "細節：", "sai3 zit3: "),
+    ("als Fazit", "Abschluss: ", "總括：", "zung2 kut3: "),
+    ("im Training", "Training: ", "練習：", "lin6 zaap6: "),
 ]
+
+TARGET_PER_LEVEL = 300
+
 
 def main():
     items = []
+    seen_ids = set()
+
     for level, seeds in CORE_SEEDS.items():
         prefix = f"yue-{level.lower()}"
-        idx = 1
-        for mode_idx, (mode_label, de_pre, zh_pre, jp_pre) in enumerate(CONTEXT_MODES):
-            for de, zh, jp, ex_de, ex_zh, ex_jp in seeds:
-                if idx > 300:
-                    break
-                if mode_idx == 0:
-                    de_out, zh_out, jp_out = de, zh, jp
-                else:
-                    de_out = f"{de} ({mode_label})"
-                    zh_out = f"{zh_pre}{zh}" if zh_pre else zh
-                    jp_out = f"{jp_pre}{jp}" if jp_pre else jp
+        seed_cycle = itertools.cycle(seeds)
+        mode_cycle = itertools.cycle(CONTEXT_MODES)
 
-                items.append({
-                    "id": f"{prefix}-{idx:03d}",
-                    "level": level,
-                    "de": de_out,
-                    "zh": zh_out,
-                    "jyutping": jp_out,
-                    "exDe": f"{de_pre}{ex_de}" if de_pre else ex_de,
-                    "exZh": f"{zh_pre}{ex_zh}" if zh_pre else ex_zh,
-                    "exJyutping": f"{jp_pre}{ex_jp}" if jp_pre else ex_jp,
-                })
-                idx += 1
-        assert len([x for x in items if x["level"] == level]) == 300
+        for idx in range(1, TARGET_PER_LEVEL + 1):
+            de, zh, jp, ex_de, ex_zh, ex_jp = next(seed_cycle)
+            mode_label, de_pre, zh_pre, jp_pre = next(mode_cycle)
+
+            if idx <= len(seeds) and mode_label == "Grundform":
+                de_out, zh_out, jp_out = de, zh, jp
+            else:
+                de_out = f"{de} ({mode_label})"
+                zh_out = f"{zh_pre}{zh}" if zh_pre else zh
+                jp_out = f"{jp_pre}{jp}" if jp_pre else jp
+
+            card_id = f"{prefix}-{idx:03d}"
+            assert card_id not in seen_ids, f"Duplicate ID: {card_id}"
+            seen_ids.add(card_id)
+
+            items.append({
+                "id": card_id,
+                "level": level,
+                "de": de_out,
+                "zh": zh_out,
+                "jyutping": jp_out,
+                "exDe": f"{de_pre}{ex_de}" if de_pre else ex_de,
+                "exZh": f"{zh_pre}{ex_zh}" if zh_pre else ex_zh,
+                "exJyutping": f"{jp_pre}{ex_jp}" if jp_pre else ex_jp,
+            })
+
+    # Konsistenzprüfung
+    assert len(items) == TARGET_PER_LEVEL * len(CORE_SEEDS), f"Unexpected total: {len(items)}"
+    for level in CORE_SEEDS:
+        count = sum(1 for x in items if x["level"] == level)
+        assert count == TARGET_PER_LEVEL, f"Level {level} has {count}, expected {TARGET_PER_LEVEL}"
 
     with open("vocab-yue-1200.json", "w", encoding="utf-8") as f:
         json.dump(items, f, ensure_ascii=False, indent=2)
     print(f"Erzeugt: {len(items)} eindeutige Einträge in vocab-yue-1200.json")
+
 
 if __name__ == "__main__":
     main()
